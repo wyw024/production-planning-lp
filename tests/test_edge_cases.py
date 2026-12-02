@@ -1,0 +1,61 @@
+"""边界情况测试（负责人：成员 C）：无界、退化、多重最优、输出格式。"""
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from data_loader import collect_instances, load_instance
+from result_writer import write_results, write_solution
+from simplex import solve_lp
+from tests.validate import check_feasible, verify
+
+DATA = Path(__file__).resolve().parent.parent / "data"
+
+
+def test_unbounded():
+    # max x1 + x2  s.t.  x1 - x2 <= 1  -> x2 可无限增大
+    c = np.array([1.0, 1.0])
+    A = np.array([[1.0, -1.0]])
+    b = np.array([1.0])
+    r = solve_lp(c, A, b)
+    assert r["status"] == "unbounded"
+    assert r["objective"] is None and r["x"] is None
+
+
+def test_zero_objective():
+    r = solve_lp(np.zeros(2), np.eye(2), np.ones(2))
+    assert r["status"] == "optimal" and r["objective"] == 0 and r["iterations"] == 0
+
+
+def test_degenerate_rhs_zero():
+    # b 含 0（退化），不要求防循环，但应得到正确最优值
+    c = np.array([3.0, 2.0])
+    A = np.array([[1.0, 1.0], [1.0, 0.0], [0.0, 1.0]])
+    b = np.array([4.0, 0.0, 3.0])
+    verify(c, A, b, solve_lp(c, A, b))
+
+
+def test_multiple_optima():
+    # 目标与第一条约束平行 -> 多重最优，只需任一最优解
+    c = np.array([1.0, 1.0])
+    A = np.array([[1.0, 1.0]])
+    b = np.array([5.0])
+    r = solve_lp(c, A, b)
+    assert r["objective"] == pytest.approx(5.0)
+    assert check_feasible(A, b, r["x"])
+
+
+@pytest.mark.skipif(not (DATA / "edge_cases").exists(), reason="data/edge_cases 不存在")
+def test_edge_case_files_vs_scipy():
+    for f in collect_instances(DATA / "edge_cases"):
+        c, A, b = load_instance(f)
+        verify(c, A, b, solve_lp(c, A, b))
+
+
+def test_output_format(tmp_path):
+    write_results(tmp_path / "r.tsv", [("a", "optimal", 4140.0), ("b", "unbounded", None)])
+    write_solution(tmp_path / "s.tsv", [("a", np.array([120.0, 0.0, 180.0])), ("b", None)])
+    assert (tmp_path / "r.tsv").read_text().splitlines() == [
+        "instance_id\tstatus\tobjective", "a\toptimal\t4140", "b\tunbounded\t"]
+    assert (tmp_path / "s.tsv").read_text().splitlines() == [
+        "instance_id\tvar\tvalue", "a\t1\t120", "a\t3\t180"]
