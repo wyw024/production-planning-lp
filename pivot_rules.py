@@ -19,8 +19,9 @@ def choose_entering_variable(reduced_costs, eligible, rule="largest", rng=None):
     if eligible.size == 0:
         raise ValueError("eligible must be non-empty")
     if rule == "largest":
-        vals = np.abs(np.asarray(reduced_costs)[eligible])
-        return int(eligible[int(np.argmax(vals))])
+        magnitudes = np.abs(np.asarray(reduced_costs)[eligible])
+        tied_columns = eligible[magnitudes == magnitudes.max()]
+        return int(tied_columns.min())
     if rule == "random":
         if rng is None:
             rng = np.random.default_rng()
