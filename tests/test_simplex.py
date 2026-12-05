@@ -60,10 +60,48 @@ def test_random_instances_vs_scipy(rule):
 
 
 @pytest.mark.skipif(not DATA.exists(), reason="data/ 不存在")
-def test_all_small_instances_vs_scipy():
+@pytest.mark.parametrize("rule", ["largest", "random"])
+def test_all_small_instances_vs_scipy(rule):
     files = collect_instances(DATA / "small") if (DATA / "small").exists() else []
     if (DATA / "example1.dat").exists():
         files.append(DATA / "example1.dat")
     for f in files:
         c, A, b = load_instance(f)
-        verify(c, A, b, solve_lp(c, A, b))
+        verify(c, A, b, solve_lp(c, A, b, pivot_rule=rule, seed=0))
+
+
+@pytest.mark.skipif(not DATA.exists(), reason="data/ 不存在")
+def test_small_instances_dual():
+    files = collect_instances(DATA / "small") if (DATA / "small").exists() else []
+    if (DATA / "example1.dat").exists():
+        files.append(DATA / "example1.dat")
+    for f in files:
+        c, A, b = load_instance(f)
+        r = solve_lp(c, A, b)
+        assert r["status"] == "optimal"
+        assert r["dual"] @ b == pytest.approx(r["objective"])
+        assert np.all(A.T @ r["dual"] >= c - 1e-9)
+
+
+def test_choose_entering_tie_breaks_smallest_index():
+    rc = np.array([-4.0, -4.0, -4.0])
+    assert choose_entering_variable(rc, np.array([1, 2]), "largest") == 1
+    assert choose_entering_variable(rc, np.array([2, 1]), "largest") == 2
+
+
+def test_invalid_pivot_rule_raises():
+    with pytest.raises(ValueError):
+        solve_lp(*EX1, pivot_rule="does-not-exist")
+
+
+def test_random_seed_reproducible():
+    r1 = solve_lp(*EX1, pivot_rule="random", seed=7)
+    r2 = solve_lp(*EX1, pivot_rule="random", seed=7)
+    assert r1["iterations"] == r2["iterations"]
+    assert r1["x"] == pytest.approx(r2["x"])
+
+
+def test_max_iter_reports_iteration_limit():
+    r = solve_lp(*EX1, max_iter=0)
+    assert r["status"] == "iteration_limit"
+    assert r["iterations"] == 0
