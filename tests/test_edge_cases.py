@@ -48,9 +48,24 @@ def test_multiple_optima():
 @pytest.mark.skipif(not (DATA / "edge_cases").exists(), reason="data/edge_cases 不存在")
 @pytest.mark.parametrize("rule", ["largest", "random"])
 def test_edge_case_files_vs_scipy(rule):
+    seeds = [0] if rule == "largest" else range(5)   # random 多 seed
     for f in collect_instances(DATA / "edge_cases"):
         c, A, b = load_instance(f)
-        verify(c, A, b, solve_lp(c, A, b, pivot_rule=rule, seed=0, max_iter=10000))
+        for seed in seeds:
+            verify(c, A, b, solve_lp(c, A, b, pivot_rule=rule, seed=seed, max_iter=10000))
+
+
+@pytest.mark.skipif(not (DATA / "edge_cases").exists(), reason="data/edge_cases 不存在")
+@pytest.mark.parametrize("rule", ["largest", "random"])
+def test_edge_case_files_dual(rule):
+    for f in collect_instances(DATA / "edge_cases"):
+        c, A, b = load_instance(f)
+        r = solve_lp(c, A, b, pivot_rule=rule, seed=0, max_iter=10000)
+        if r["status"] != "optimal":
+            assert r["dual"] is None      # 无界时无对偶解
+            continue
+        assert r["dual"] @ b == pytest.approx(r["objective"])   # 强对偶
+        assert np.all(A.T @ r["dual"] >= c - 1e-9)             # 对偶可行
 
 
 def test_output_format(tmp_path):

@@ -65,9 +65,11 @@ def test_all_small_instances_vs_scipy(rule):
     files = collect_instances(DATA / "small") if (DATA / "small").exists() else []
     if (DATA / "example1.dat").exists():
         files.append(DATA / "example1.dat")
+    seeds = [0] if rule == "largest" else range(5)   # random 多 seed
     for f in files:
         c, A, b = load_instance(f)
-        verify(c, A, b, solve_lp(c, A, b, pivot_rule=rule, seed=0))
+        for seed in seeds:
+            verify(c, A, b, solve_lp(c, A, b, pivot_rule=rule, seed=seed))
 
 
 @pytest.mark.skipif(not DATA.exists(), reason="data/ 不存在")
