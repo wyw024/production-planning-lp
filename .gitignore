@@ -1,0 +1,13 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# 实验调试中间文件（只保留正式结果）
+results/*_check.*
+results/*_check_summary.csv
+results/*_initial.*
+results/*_initial_summary.csv
+results/*_timing_check.*
+results/main_results.tsv
+results/main_solution.tsv
