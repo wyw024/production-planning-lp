@@ -12,6 +12,14 @@ max cᵀx，s.t. Ax ≤ b，x ≥ 0，b ≥ 0。
 
 ## 对偶解（拓展）
 最优表中，目标行松弛变量列的值即对偶最优解 y（影子价格），且 bᵀy = 最优值。
+
+**为什么。** 初始表为 `[A | I | b]`，目标行 `[-c | 0 | 0]`。任何一张表都等于初始表左乘基矩阵的逆 B⁻¹ 后再对目标行做加减，设 y = c_Bᵀ B⁻¹，则目标行为
+
+`[ yᵀA − cᵀ | yᵀ | yᵀb ]`
+
+松弛变量对应的 `I` 列在变换后变为 B⁻¹，所以目标行中松弛列的值恰好是 yᵀ。最优时目标行全部 ≥ 0，即 `yᵀA ≥ cᵀ`（对偶可行）且 `y ≥ 0`；右端项为 yᵀb，等于最优值（强对偶）。代码中 `dual = T[m, n:n+m]`，输出文件为 `dual.tsv`（`row` 从 1 开始，只写非零项）。
+
+**检验。** `tests/test_dual.py` 在 example1、small、edge_cases 和随机实例上验证 bᵀy = cᵀx、Aᵀy ≥ c、y ≥ 0；`tests/validate_all.py` 对全部数据集给出对偶间隙（最大 2.4×10⁻¹⁴）。
 测试 `test_example1_dual` 已验证强对偶与对偶可行性。
 
 ## `worst_case` 的换基次数（成员 B）
@@ -37,4 +45,4 @@ $$
 
 ## TODO
 - [x] B：解释 largest 在 worst_case 上换基 2ⁿ-1 次的原因（Klee–Minty 型）
-- [ ] D：解释 sparse_500 上两种规则差异
+- [x] D：解释 sparse_500 上两种规则差异（见 `docs/experiment_report.md` §4.1，数据 `results/pivot_analysis.csv`）
