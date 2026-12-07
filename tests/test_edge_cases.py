@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 
 from data_loader import collect_instances, load_instance
-from result_writer import write_results, write_solution
+from result_writer import fmt, write_dual, write_results, write_solution
 from simplex import solve_lp
 from tests.validate import check_feasible, verify
 
@@ -19,7 +19,7 @@ def test_unbounded():
     b = np.array([1.0])
     r = solve_lp(c, A, b)
     assert r["status"] == "unbounded"
-    assert r["objective"] is None and r["x"] is None
+    assert r["objective"] is None and r["x"] is None and r["dual"] is None
 
 
 def test_zero_objective():
@@ -46,10 +46,26 @@ def test_multiple_optima():
 
 
 @pytest.mark.skipif(not (DATA / "edge_cases").exists(), reason="data/edge_cases 不存在")
-def test_edge_case_files_vs_scipy():
+@pytest.mark.parametrize("rule", ["largest", "random"])
+def test_edge_case_files_vs_scipy(rule):
+    seeds = [0] if rule == "largest" else range(5)   # random 多 seed
     for f in collect_instances(DATA / "edge_cases"):
         c, A, b = load_instance(f)
-        verify(c, A, b, solve_lp(c, A, b))
+        for seed in seeds:
+            verify(c, A, b, solve_lp(c, A, b, pivot_rule=rule, seed=seed, max_iter=10000))
+
+
+@pytest.mark.skipif(not (DATA / "edge_cases").exists(), reason="data/edge_cases 不存在")
+@pytest.mark.parametrize("rule", ["largest", "random"])
+def test_edge_case_files_dual(rule):
+    for f in collect_instances(DATA / "edge_cases"):
+        c, A, b = load_instance(f)
+        r = solve_lp(c, A, b, pivot_rule=rule, seed=0, max_iter=10000)
+        if r["status"] != "optimal":
+            assert r["dual"] is None      # 无界时无对偶解
+            continue
+        assert r["dual"] @ b == pytest.approx(r["objective"])   # 强对偶
+        assert np.all(A.T @ r["dual"] >= c - 1e-9)             # 对偶可行
 
 
 def test_output_format(tmp_path):
@@ -59,3 +75,14 @@ def test_output_format(tmp_path):
         "instance_id\tstatus\tobjective", "a\toptimal\t4140", "b\tunbounded\t"]
     assert (tmp_path / "s.tsv").read_text().splitlines() == [
         "instance_id\tvar\tvalue", "a\t1\t120", "a\t3\t180"]
+
+
+def test_dual_output_format(tmp_path):
+    write_dual(tmp_path / "d.tsv", [("a", np.array([0.0, 2.5, 0.0])), ("b", None)])
+    assert (tmp_path / "d.tsv").read_text().splitlines() == [
+        "instance_id\trow\tvalue", "a\t2\t2.5"]
+
+
+def test_output_precision_at_least_8_significant_digits():
+    for v in (1.23456789012345, 4140.0001234567, 1.0 / 3.0):
+        assert abs(float(fmt(v)) - v) / max(1.0, abs(v)) < 1e-8
