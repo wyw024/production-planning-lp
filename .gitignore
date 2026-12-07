@@ -1,3 +1,21 @@
+# Python 缓存
 __pycache__/
 *.py[cod]
 .pytest_cache/
+
+# 虚拟环境
+.venv/
+venv/
+
+# IDE 配置
+.idea/
+.vscode/
+
+# 实验调试中间文件
+results/*_check.*
+results/*_check_summary.csv
+results/*_initial.*
+results/*_initial_summary.csv
+results/*_timing_check.*
+results/main_results.tsv
+results/main_solution.tsv
