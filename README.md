@@ -18,6 +18,10 @@ python main.py lp --input data/sparse_100 --rule random --seed 0 --dual dual.tsv
 # 测试
 python -m pytest -q
 
+# 全量对 SciPy 核对 / 机制分析
+python tests/validate_all.py
+python experiments/analyze_pivots.py --input data/sparse_500 --seeds 10 --out results/pivot_analysis.csv
+
 # 实验 + 绘图
 python experiments/benchmark.py --input data/worst_case --reps 30 --out results/worst_case.csv
 python experiments/plot_results.py --csv results/worst_case.csv --out results/worst_case.png
