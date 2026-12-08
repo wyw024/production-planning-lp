@@ -7,7 +7,7 @@ import pytest
 from data_loader import collect_instances, load_instance
 from result_writer import fmt, write_dual, write_results, write_solution
 from simplex import solve_lp
-from tests.validate import check_feasible, verify
+from tests.validate import check_dual, check_feasible, verify
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -61,11 +61,7 @@ def test_edge_case_files_dual(rule):
     for f in collect_instances(DATA / "edge_cases"):
         c, A, b = load_instance(f)
         r = solve_lp(c, A, b, pivot_rule=rule, seed=0, max_iter=10000)
-        if r["status"] != "optimal":
-            assert r["dual"] is None      # 无界时无对偶解
-            continue
-        assert r["dual"] @ b == pytest.approx(r["objective"])   # 强对偶
-        assert np.all(A.T @ r["dual"] >= c - 1e-9)             # 对偶可行
+        assert check_dual(c, A, b, r)
 
 
 def test_output_format(tmp_path):
@@ -86,3 +82,13 @@ def test_dual_output_format(tmp_path):
 def test_output_precision_at_least_8_significant_digits():
     for v in (1.23456789012345, 4140.0001234567, 1.0 / 3.0):
         assert abs(float(fmt(v)) - v) / max(1.0, abs(v)) < 1e-8
+
+
+def test_output_zero_tolerance_filtering(tmp_path):
+    vals = np.array([0.0, 1e-13, -1e-12, 1e-11, -2e-11])
+    write_solution(tmp_path / "s.tsv", [("inst", vals)])
+    write_dual(tmp_path / "d.tsv", [("inst", vals)])
+    assert (tmp_path / "s.tsv").read_text().splitlines() == [
+        "instance_id\tvar\tvalue", "inst\t4\t1e-11", "inst\t5\t-2e-11"]
+    assert (tmp_path / "d.tsv").read_text().splitlines() == [
+        "instance_id\trow\tvalue", "inst\t4\t1e-11", "inst\t5\t-2e-11"]

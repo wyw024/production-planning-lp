@@ -24,6 +24,15 @@ def test_load_instance_bad_count_raises(tmp_path):
         load_instance(p)
 
 
+def test_load_instance_empty_and_header_only_raise(tmp_path):
+    empty = _write(tmp_path / "empty.dat", "")
+    with pytest.raises((ValueError, IndexError)):
+        load_instance(empty)
+    header_only = _write(tmp_path / "header.dat", "2 3\n")
+    with pytest.raises(ValueError):
+        load_instance(header_only)
+
+
 def test_collect_instances_file_and_directory(tmp_path):
     a = _write(tmp_path / "a.dat", "1 1\n1\n1 1\n")
     sub = tmp_path / "sub"

@@ -32,3 +32,29 @@ def verify(c, A, b, result, tol=1e-6):
         assert check_feasible(A, b, result["x"])
         assert rel_err(float(np.dot(c, result["x"])), ref_obj) < tol
     return True
+
+
+def check_dual(c, A, b, result, tol=1e-6):
+    """校验对偶解：强对偶、对偶非负、对偶可行及互补松弛条件。"""
+    if result["status"] != "optimal":
+        assert result["dual"] is None
+        return True
+    c = np.asarray(c, dtype=float)
+    A = np.asarray(A, dtype=float)
+    b = np.asarray(b, dtype=float)
+    x = np.asarray(result["x"], dtype=float)
+    y = np.asarray(result["dual"], dtype=float)
+
+    dual_obj = float(b @ y)
+    primal_obj = float(c @ x)
+    assert rel_err(dual_obj, primal_obj) < tol
+    assert rel_err(dual_obj, float(result["objective"])) < tol
+    assert np.all(y >= -tol)
+    assert np.all(A.T @ y >= c - tol * (1.0 + np.abs(c)))
+
+    # 互补松弛：y_i * (b_i - (Ax)_i) = 0, x_j * ((A^T y)_j - c_j) = 0
+    primal_slack = b - A @ x
+    dual_slack = A.T @ y - c
+    assert np.all(np.abs(y * primal_slack) <= tol * (1.0 + np.abs(b) * np.abs(y)))
+    assert np.all(np.abs(x * dual_slack) <= tol * (1.0 + np.abs(c) * np.abs(x)))
+    return True
