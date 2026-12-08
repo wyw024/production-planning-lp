@@ -7,7 +7,7 @@ import pytest
 from data_loader import collect_instances, load_instance
 from pivot_rules import choose_entering_variable
 from simplex import solve_lp
-from tests.validate import verify
+from tests.validate import check_dual, verify
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -33,9 +33,8 @@ def test_example1_random_is_correct():
 
 def test_example1_dual():
     r = solve_lp(*EX1)
-    c, A, b = EX1
-    assert r["dual"] @ b == pytest.approx(r["objective"])   # 强对偶
-    assert np.all(A.T @ r["dual"] >= c - 1e-9)              # 对偶可行
+    assert check_dual(*EX1, r)
+    assert r["dual"] == pytest.approx([12.0, 18.0, 0.0])
 
 
 def test_choose_entering_rules():
@@ -81,8 +80,19 @@ def test_small_instances_dual():
         c, A, b = load_instance(f)
         r = solve_lp(c, A, b)
         assert r["status"] == "optimal"
-        assert r["dual"] @ b == pytest.approx(r["objective"])
-        assert np.all(A.T @ r["dual"] >= c - 1e-9)
+        assert check_dual(c, A, b, r)
+
+
+@pytest.mark.skipif(not (DATA / "sparse_100").exists(), reason="data/sparse_100 不存在")
+@pytest.mark.parametrize("rule", ["largest", "random"])
+def test_sparse100_instances_vs_scipy_and_dual(rule):
+    seeds = [0] if rule == "largest" else [0, 1, 2]
+    for f in collect_instances(DATA / "sparse_100"):
+        c, A, b = load_instance(f)
+        for seed in seeds:
+            r = solve_lp(c, A, b, pivot_rule=rule, seed=seed)
+            verify(c, A, b, r)
+            check_dual(c, A, b, r)
 
 
 def test_choose_entering_tie_breaks_smallest_index():
