@@ -43,6 +43,4 @@ $$
 
 初始松弛基对应计数 0。每次换基加一，直到全为 1、所有改进方向消失，共完成 $2^n-1$ 次换基。位串 $q_n\cdots q_1$ 因而按反射格雷码遍历所有 $2^n$ 个顶点。例如 $n=3$ 时，路径为 `000 → 001 → 011 → 010 → 110 → 111 → 101 → 100`。 [Klee–Minty 立方体与格雷码](https://adler.ieor.berkeley.edu/ilans_pubs/simplex_pspace_2014.pdf#page=7)
 
-## TODO
-- [x] B：解释 largest 在 worst_case 上换基 2ⁿ-1 次的原因（Klee–Minty 型）
-- [x] D：解释 sparse_500 上两种规则差异（见 `docs/experiment_report.md` §4.1，数据 `results/pivot_analysis.csv`）
+

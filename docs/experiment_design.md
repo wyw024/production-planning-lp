@@ -46,15 +46,15 @@ python experiments/plot_results.py --csv results/worst_case.csv --out results/wo
 python experiments/benchmark.py --input data/sparse_500 --reps 30 --out results/sparse_500.csv
 python experiments/plot_results.py --csv results/sparse_500.csv --out results/sparse_500.png
 
-# 大规模数据可减少重复并跳过内存测量，报告中须注明实际设置
+# 大规模数据可减少重复并跳过内存测量
 python experiments/benchmark.py --input data/sparse_1000 --reps 5 --skip-memory --out results/sparse_1000.csv
 ```
 
 `benchmark.py` 生成原始 CSV；`plot_results.py` 生成图片及同名 `_summary.csv`。worst_case 自动使用规模 `n` 为横轴、对数纵轴的折线图，其他数据使用分组柱状图。原始结果和汇总结果均需保留，不得只保留图片。
 
-## 5. 当前实验结论（初稿）
+## 5. 当前实验结论
 
-以下结果均在同一台机器上测得；`sparse_100` 与 `sparse_200` 为避免并行干扰，已单独重跑。`sparse_1000` 使用 5 次随机重复并跳过内存测量，报告中需注明。所有实验状态均为 `optimal`，同一实例在不同策略下的目标值差异在 \(10^{-14}\) 量级，可视为浮点误差。
+以下结果均在同一台机器上测得；`sparse_100` 与 `sparse_200` 为避免并行干扰，已单独重跑。`sparse_1000` 使用 5 次随机重复并跳过内存测量，报告中需注明。所有实验状态均为 `optimal`，同一实例在不同策略下的目标值差异在 $10^{-14}$ 量级，可视为浮点误差。
 
 | 数据 | largest 平均换基 | random 平均换基 | largest 平均时间 | random 平均时间 |
 |---|---:|---:|---:|---:|
@@ -63,13 +63,13 @@ python experiments/benchmark.py --input data/sparse_1000 --reps 5 --skip-memory 
 | sparse_500 | 810～1123 | 1738～1816 | 1.10～1.41 s | 2.27～2.42 s |
 | sparse_1000 | 2098～2317 | 3757～3818 | 13.23～15.03 s | 24.76～25.09 s |
 | dense_500 | 15～62 | 137～250 | 0.021～0.077 s | 0.175～0.318 s |
-| worst_case | \(2^n-1\) | 3～34 | 0.00038～1.13 s | 0.00012～0.00079 s |
+| worst_case | $2^n-1$ | 3～34 | 0.00038～1.13 s | 0.00012～0.00079 s |
 
 初步结论：
 
 1. 在普通稀疏数据上，`largest` 的换基次数和时间都明显优于 `random`；规模越大，差距越明显。
 2. 在 500 规模下，`dense_500` 的换基次数远少于 `sparse_500`，说明数据分布对单纯形法影响很大，不能只看矩阵规模。
-3. `worst_case` 上 `largest` 严格呈现 \(2^n-1\) 的指数增长，而 `random` 在当前实验范围内增长缓慢；这说明换入变量选择策略会显著影响最坏情况复杂度。
+3. `worst_case` 上 `largest` 严格呈现 $2^n-1$ 的指数增长，而 `random` 在当前实验范围内增长缓慢；这说明换入变量选择策略会显著影响最坏情况复杂度。
 4. `random` 的标准差明显大于 `largest`，说明随机策略的结果波动更大；`largest` 在同一实例上稳定。
 
 汇总脚本会生成：
