@@ -1,4 +1,4 @@
-"""命令行入口（负责人：成员 A）。
+"""命令行入口。
 
 python main.py lp --input data/example1.dat --rule largest --out results.tsv --solution solution.tsv
 python main.py lp --input data/sparse_100 --rule random --seed 0 --dual dual.tsv

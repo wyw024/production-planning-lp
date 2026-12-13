@@ -1,4 +1,4 @@
-"""边界情况测试（负责人：成员 C）：无界、退化、多重最优、输出格式。"""
+"""边界情况测试：无界、退化、多重最优、输出格式。"""
 from pathlib import Path
 
 import numpy as np

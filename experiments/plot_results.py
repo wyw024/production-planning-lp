@@ -1,4 +1,4 @@
-"""读取 benchmark CSV，汇总 largest vs random 并绘图（负责人：成员 D）。
+"""读取 benchmark CSV，汇总 largest vs random 并绘图
 
 python experiments/plot_results.py --csv results/worst_case.csv --out results/worst_case.png
 

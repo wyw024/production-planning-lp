@@ -91,15 +91,6 @@ python experiments/analyze_pivots.py --input data/worst_case --seeds 30 --out re
 
 详细实验设置、统计口径和结果分析见 [实验报告](docs/experiment_report.md)。
 
-### 代表性结果图
-
-**worst_case**
-
-![worst_case 实验结果](results/worst_case.png)
-
-**sparse_500**
-
-![sparse_500 实验结果](results/sparse_500.png)
 
 ## 项目目录
 
@@ -166,13 +157,5 @@ production-planning-lp/
 
 后续可考虑加入 Bland 换入规则、改进退化处理，并探索修正单纯形法及稀疏矩阵实现。
 
-## 小组分工
-
-| 成员 | 主要工作 |
-|---|---|
-| 吴优婉（A） | 单纯形求解核心、命令行入口、数据读取与结果输出 |
-| 唐鑫磊（B） | 换入策略实现及 `worst_case` 理论分析 |
-| 王小稳（C） | 自动化测试、边界情况测试及 SciPy/HiGHS 正确性核对 |
-| 王振辉（D） | 基准实验、换基过程分析、结果汇总与可视化 |
 
 

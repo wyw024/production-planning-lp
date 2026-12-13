@@ -1,4 +1,4 @@
-"""对偶解检验（拓展项）：强对偶 bᵀy = cᵀx，对偶可行 Aᵀy ≥ c、y ≥ 0。"""
+"""对偶解检验：强对偶 bᵀy = cᵀx，对偶可行 Aᵀy ≥ c、y ≥ 0。"""
 from pathlib import Path
 
 import numpy as np

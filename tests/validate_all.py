@@ -1,4 +1,4 @@
-"""对 data/ 下所有实例用 SciPy(HiGHS) 交叉核对（负责人：成员 C）。
+"""对 data/ 下所有实例用 SciPy(HiGHS) 交叉核对
 
 python tests/validate_all.py                       # 全部实例
 python tests/validate_all.py --skip sparse_1000    # 跳过大实例（约 1~2 分钟）

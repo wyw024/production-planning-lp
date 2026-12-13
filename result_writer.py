@@ -1,4 +1,4 @@
-"""输出 results.tsv / solution.tsv / dual.tsv（负责人：成员 A）。"""
+"""输出 results.tsv / solution.tsv / dual.tsv。"""
 import numpy as np
 
 ZERO_TOL = 1e-12

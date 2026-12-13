@@ -1,4 +1,4 @@
-"""基础正确性测试（负责人：成员 C）。"""
+"""基础正确性测试"""
 from pathlib import Path
 
 import numpy as np

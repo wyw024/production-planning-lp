@@ -1,4 +1,4 @@
-"""数据读取与实例收集测试（负责人：成员 C）。"""
+"""数据读取与实例收集测试"""
 import numpy as np
 import pytest
 

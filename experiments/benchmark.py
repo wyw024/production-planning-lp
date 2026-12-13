@@ -1,4 +1,4 @@
-"""统一实验脚本（负责人：成员 D）。
+"""统一实验脚本
 
 python experiments/benchmark.py --input data/worst_case --reps 30 --out results/worst_case.csv
 python experiments/benchmark.py --input data/sparse_500 --reps 30 --out results/sparse_500.csv

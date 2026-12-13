@@ -1,4 +1,4 @@
-"""命令行入口集成测试（负责人：成员 C）。"""
+"""命令行入口集成测试"""
 import subprocess
 import sys
 from pathlib import Path

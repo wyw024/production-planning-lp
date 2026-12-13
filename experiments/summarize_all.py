@@ -1,4 +1,4 @@
-"""汇总所有 benchmark 结果，生成总表和汇报用对比图（负责人：成员 D）。
+"""汇总所有 benchmark 结果，生成总表和汇报用对比图
 
 python experiments/summarize_all.py --results-dir results
 

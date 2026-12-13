@@ -1,4 +1,4 @@
-# 算法说明（全体补充；A 负责初稿）
+# 算法说明
 
 ## 问题
 max cᵀx，s.t. Ax ≤ b，x ≥ 0，b ≥ 0。
@@ -10,7 +10,7 @@ max cᵀx，s.t. Ax ≤ b，x ≥ 0，b ≥ 0。
 - 全部候选为空 → 最优；候选列无正元素 → 无界。
 - `iterations` = 实际完成的换基次数。
 
-## 对偶解（拓展）
+## 对偶解
 最优表中，目标行松弛变量列的值即对偶最优解 y（影子价格），且 bᵀy = 最优值。
 
 **为什么。** 初始表为 `[A | I | b]`，目标行 `[-c | 0 | 0]`。任何一张表都等于初始表左乘基矩阵的逆 B⁻¹ 后再对目标行做加减，设 y = c_Bᵀ B⁻¹，则目标行为
@@ -22,7 +22,7 @@ max cᵀx，s.t. Ax ≤ b，x ≥ 0，b ≥ 0。
 **检验。** `tests/test_dual.py` 在 example1、small、edge_cases 和随机实例上验证 bᵀy = cᵀx、Aᵀy ≥ c、y ≥ 0；`tests/validate_all.py` 对全部数据集给出对偶间隙（最大 2.4×10⁻¹⁴）。
 测试 `test_example1_dual` 已验证强对偶与对偶可行性。
 
-## `worst_case` 的换基次数（成员 B）
+## `worst_case` 的换基次数
 
 [`worst_case`](../data/worst_case/README.txt) 给出了一个 Klee–Minty 型实例。对第 $i$ 行加入松弛变量 $s_i$，令 $t_i=\sum_{j=1}^{i}2^{-j}x_j$、$t_0=0$、$B_i=(5/2)^i$。将第 $i$ 行除以 $2^i$，约束和目标分别化为
 

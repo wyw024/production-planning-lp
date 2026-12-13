@@ -1,4 +1,4 @@
-# 正确性测试说明（成员 C 负责）
+# 正确性测试说明
 
 ## 1. 核对方法
 SciPy（`linprog`, HiGHS）**只用于核对，不参与求解**。对 `data/` 下每个实例，分别用 `largest` 和 `random`（`seed=0`）求解，与 SciPy 比较：
